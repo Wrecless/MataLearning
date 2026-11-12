@@ -18,7 +18,7 @@ Games are organised by topic in the sidebar and in the searchable homepage libra
 
 ### Data Representation
 
-- **Binary Builder**: practise 8-bit binary place values by matching a target decimal number.
+- **Binary Builder**: practise 8-bit binary place values on a Cisco-inspired blue playfield with cyan guides, orange switches, a white decimal target and a compact score rail. Recent cleared rows show real completed conversions. The existing untimed eight-line levels, hints, URL and saved completion are preserved; portrait layouts do not require device rotation.
 
 ### Computational Mathematics
 
@@ -61,7 +61,7 @@ tests/
 ## Branding
 
 - Theme: dark terminal interface with green Matrix-inspired accents.
-- Website release: `V0.15`, derived from `package.json` (`0.15.0`) in the shared sidebar.
+- Website release: `V0.16`, derived from `package.json` (`0.16.0`) in the shared sidebar.
 - Tab title: `Mr. Mata Learning Hub`.
 - Tab icon: terminal prompt mark matching the site sidebar logo.
 

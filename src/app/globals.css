@@ -13,6 +13,12 @@
   --color-muted: #a6c6b3;
   --color-accent: #32f584;
   --color-warning: #f5c15b;
+  --color-binary-board: #005073;
+  --color-binary-guide: #00bceb;
+  --color-binary-switch: #fbab18;
+  --color-binary-score: #6ebe4a;
+  --color-binary-ink: #06354a;
+  --color-binary-paper: #ffffff;
 }
 
 @layer base {
@@ -267,37 +273,38 @@
     @apply text-base font-bold leading-relaxed text-[#a6c6b3];
   }
 
-  .bit-column {
-    @apply grid min-h-32 content-between rounded-lg border border-[#a8ffd0]/20 bg-[#effff6]/5 p-3 text-center text-[#a6c6b3] transition hover:-translate-y-0.5 hover:border-[#32f584]/40 xl:min-h-64;
-    background:
-      linear-gradient(
-        180deg,
-        rgba(239, 255, 246, 0.07),
-        rgba(50, 245, 132, 0.03)
-      ),
-      repeating-linear-gradient(
-        180deg,
-        rgba(50, 245, 132, 0.05) 0 1px,
-        transparent 1px 18px
-      );
+  .binary-equation {
+    padding-inline: 0.5rem;
   }
 
-  .bit-column.on {
-    @apply border-[#32f584]/75 text-[#a8ffd0] shadow-[0_0_32px_rgba(50,245,132,0.16)];
-    background:
-      linear-gradient(180deg, rgba(50, 245, 132, 0.22), rgba(11, 78, 44, 0.24)),
-      repeating-linear-gradient(
-        180deg,
-        rgba(168, 255, 208, 0.1) 0 1px,
-        transparent 1px 18px
-      );
+  @media (min-width: 40rem) {
+    .binary-equation {
+      grid-template-columns: minmax(0, 1fr) 20px 72px;
+      column-gap: 0.5rem;
+    }
   }
 
-  .bit-column strong {
-    @apply font-mono text-6xl font-black leading-none text-current;
+  .binary-bit {
+    @apply min-h-14 w-full rounded-sm border-2 border-binary-switch bg-binary-board font-mono text-2xl font-bold text-binary-switch transition-colors hover:bg-binary-switch/15;
   }
 
-  .bit-column small {
-    @apply text-xs font-black uppercase text-current;
+  .binary-bit-on {
+    @apply bg-binary-switch text-binary-ink hover:bg-binary-switch;
+  }
+
+  .binary-action {
+    @apply min-h-11 rounded-sm bg-binary-switch px-3 py-2.5 text-sm font-semibold text-binary-ink transition-colors hover:bg-binary-switch/85;
+  }
+
+  .binary-game :is(.binary-bit, .binary-action):focus-visible {
+    outline-color: var(--color-binary-paper);
+  }
+
+  .binary-game .glossary-panel {
+    @apply border-binary-guide/30 bg-binary-board;
+  }
+
+  .binary-game .glossary-panel :is(summary, dt, dd) {
+    color: var(--color-binary-paper);
   }
 }

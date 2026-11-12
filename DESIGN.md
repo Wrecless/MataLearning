@@ -41,6 +41,19 @@ Keep short, action-led comparison/swap and feedback transitions. Respect reduced
 - Preserve the original Logic Gates lesson and completion ID. Logic Gates II is a separate intermediate lesson with its own URL and completion ID: recognise all seven symbols, then trace mixed-gate circuits.
 - Recognition questions omit the printed gate name and use geometric accessible descriptions; the optional symbol guide names every gate and explains its rule. Keep diagrams readable at 320px with text equivalents and explicit next/check controls.
 
+## Binary Builder reference treatment (V0.16)
+
+The owner requested a Cisco Binary Game-inspired appearance for Binary Builder only. Keep the hub navigation and all other games unchanged. Inside the binary playfield, use these named Tailwind theme tokens:
+
+- `binary-board`: `#005073` — blue playfield and score rail.
+- `binary-guide`: `#00bceb` — cyan top/bottom place-value headers.
+- `binary-switch`: `#fbab18` — orange switches and actions.
+- `binary-score`: `#6ebe4a` — green score strips.
+- `binary-ink`: `#06354a` — readable dark text on bright controls.
+- `binary-paper`: `#ffffff` — decimal target and primary board text.
+
+Use a lined eight-column field, compact horizontal bit rows, a white decimal target at the right, and a narrow score/action rail. Retain only real recently cleared conversions, not invented pending problems. On narrow screens, wrap the eight controls into two clearly labelled rows of four and place the rail beneath the board; do not require device rotation or shrink touch targets below 44px. Keep the existing untimed learning rules, eight-line levels, hints, original URL and saved completion ID. This is an original implementation informed by the supplied visual reference; ship no Cisco branding, assets or source.
+
 ## Routing
 
 Use real Next.js links, active-page semantics and shareable `/games/<slug>` routes. Keep the sidebar mounted between games. Existing `mata-hub:completed-games` localStorage IDs remain unchanged; SSR renders a stable empty progress snapshot and hydrates saved browser progress afterward.

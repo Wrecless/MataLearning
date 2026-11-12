@@ -5,7 +5,7 @@ import type {
   MetricProps,
   StatusMessageProps,
 } from "../types/game";
-import { Binary, Check, Lightbulb, RotateCcw } from "lucide-react";
+
 import { useState } from "react";
 import {
   bitValues,
@@ -14,7 +14,7 @@ import {
   makeBinaryTarget,
 } from "../utils/binary";
 import GlossaryPanel from "./GlossaryPanel";
-import PageHeading from "./PageHeading";
+
 import { markGameComplete } from "../utils/progress";
 
 const GLOSSARY_TERMS = [
@@ -46,6 +46,9 @@ export default function BinaryBuilderGame() {
     "Build the target number by switching place values on or off.",
   );
   const [tone, setTone] = useState<MessageTone>("neutral");
+  const [cleared, setCleared] = useState<{ binary: string; decimal: number }[]>(
+    [],
+  );
 
   const total = bitsToDecimal(bits);
   const binaryString = bits.join("");
@@ -79,6 +82,10 @@ export default function BinaryBuilderGame() {
       markGameComplete("binary");
     }
 
+    setCleared((current) => [
+      ...current.slice(-2),
+      { binary: binaryString, decimal: target },
+    ]);
     setScore((current) => current + level * 10);
     setLevel(nextLevel);
     setLinesLeft(levelComplete ? CHALLENGES_PER_LEVEL : nextLinesLeft);
@@ -103,6 +110,7 @@ export default function BinaryBuilderGame() {
   function resetBinaryGame() {
     setLevel(1);
     setScore(0);
+    setCleared([]);
     setLinesLeft(CHALLENGES_PER_LEVEL);
     setTarget(makeBinaryTarget(1));
     setBits(Array<number>(bitValues.length).fill(0));
@@ -113,165 +121,231 @@ export default function BinaryBuilderGame() {
   }
 
   return (
-    <section className="flex flex-col gap-5" aria-label="Binary builder game">
-      <PageHeading
-        label="game://number-systems/binary"
-        title="Binary Builder"
-        description="Switch 8-bit place values on and off to match the target decimal number."
-        actions={
-          <>
-            <button
-              type="button"
-              className="icon-button"
-              onClick={useHint}
-              title="Show hint"
-            >
-              <Lightbulb size={18} />
-              <span>Hint</span>
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              onClick={resetBinaryGame}
-              title="Reset"
-            >
-              <RotateCcw size={18} />
-              <span>Reset</span>
-            </button>
-          </>
-        }
-      />
-
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+    <section
+      className="binary-game flex min-w-0 flex-col gap-5 selection:bg-binary-switch selection:text-binary-ink"
+      aria-label="Binary builder game"
+    >
+      <header>
+        <h1 className="font-display text-3xl font-bold text-foreground sm:text-4xl">
+          Binary Builder
+        </h1>
+        <p className="mt-2 max-w-prose leading-relaxed text-muted">
+          Switch the bits to match the decimal on the right. Clear eight lines
+          to reach the next level — no timer, just practice.
+        </p>
+      </header>
+      <div className="grid min-w-0 items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_180px]">
         <section
-          className="panel flex min-h-[560px] flex-col justify-between gap-7 p-5 lg:p-8"
-          aria-labelledby="binary-target"
+          aria-label="Binary playfield"
+          className="min-w-0 overflow-clip rounded-sm bg-binary-board text-binary-paper"
         >
-          <div className="grid items-center gap-4 md:grid-cols-[190px_minmax(260px,1fr)]">
-            <div>
-              <span className="ui-label">Target decimal</span>
-              <strong
-                className="font-mono text-7xl font-black leading-none text-[#32f584] drop-shadow-[0_0_30px_rgba(50,245,132,0.22)]"
-                id="binary-target"
-              >
-                {target}
-              </strong>
+          <PlaceValueGuide position="Top" />
+          <div className="relative flex min-h-[420px] flex-col justify-end gap-4 py-5">
+            <div
+              aria-hidden="true"
+              className="binary-equation pointer-events-none absolute inset-0 hidden sm:grid"
+            >
+              <div className="grid grid-cols-8 gap-1.5">
+                {bitValues.map((value) => (
+                  <div
+                    key={value}
+                    className="border-x border-binary-paper/10"
+                  />
+                ))}
+              </div>
             </div>
-            <StatusMessage tone={tone}>{message}</StatusMessage>
-          </div>
-
-          <div
-            className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-8"
-            aria-label="Binary place values"
-          >
-            {bitValues.map((value, index) => (
-              <button
-                type="button"
-                className={`bit-column ${bits[index] ? "on" : ""}`}
-                onClick={() => toggleBit(index)}
-                key={value}
-                aria-pressed={Boolean(bits[index])}
+            {cleared.length ? (
+              <ol
+                aria-label="Cleared lines"
+                className="relative mt-auto grid gap-3"
               >
-                <span className="font-mono text-sm font-black text-[#f5c15b]">
-                  {value}
+                {cleared.map((line, index) => (
+                  <li
+                    key={index}
+                    aria-label={`${line.binary} = ${line.decimal}`}
+                    className="binary-equation flex min-h-11 items-center justify-between font-mono text-binary-paper sm:grid"
+                  >
+                    <span className="sm:hidden">{line.binary}</span>
+                    <div
+                      aria-hidden="true"
+                      className="hidden grid-cols-8 gap-1.5 sm:grid"
+                    >
+                      {[...line.binary].map((bit, i) => (
+                        <span
+                          key={i}
+                          className="grid min-h-11 place-items-center rounded-sm border border-binary-paper/35 bg-binary-paper/10 text-lg"
+                        >
+                          {bit}
+                        </span>
+                      ))}
+                    </div>
+                    <span aria-hidden="true" className="text-center">
+                      =
+                    </span>
+                    <span className="min-w-18 text-center text-xl">
+                      {line.decimal}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="relative flex flex-1 items-center justify-center px-5 py-10 text-center">
+                <p className="max-w-xs text-base leading-relaxed text-binary-paper/85">
+                  Each 1 adds its column value.
+                  <br />
+                  The decimal box is your target.
+                </p>
+              </div>
+            )}
+            <div
+              className="binary-equation relative grid items-center gap-y-4"
+              aria-label="Current binary line"
+            >
+              <div
+                className="grid grid-cols-4 gap-1.5 sm:grid-cols-8"
+                aria-label="Binary place values"
+              >
+                {bitValues.map((value, index) => (
+                  <div key={value} className="min-w-0 text-center">
+                    <span
+                      aria-hidden="true"
+                      className="mb-1.5 block font-mono text-sm text-binary-paper sm:hidden"
+                    >
+                      {value}
+                    </span>
+                    <button
+                      type="button"
+                      className={`binary-bit ${bits[index] ? "binary-bit-on" : ""}`}
+                      onClick={() => toggleBit(index)}
+                      aria-label={`Bit ${value}`}
+                      aria-pressed={Boolean(bits[index])}
+                    >
+                      {bits[index]}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <span
+                aria-hidden="true"
+                className="hidden text-center text-2xl font-bold text-binary-guide sm:block"
+              >
+                =
+              </span>
+              <div className="flex items-center justify-between gap-3 sm:block">
+                <span className="text-sm text-binary-paper sm:sr-only">
+                  Target decimal
                 </span>
-                <strong>{bits[index]}</strong>
-                <small>{bits[index] ? `+${value}` : "off"}</small>
-              </button>
-            ))}
+                <strong
+                  className="flex min-h-14 min-w-18 items-center justify-center rounded-sm bg-binary-paper px-2 font-mono text-3xl font-medium text-binary-board sm:min-w-0"
+                  id="binary-target"
+                >
+                  {target}
+                </strong>
+              </div>
+            </div>
           </div>
-
-          <div className="grid items-center gap-3.5 border-t border-[#93ffc2]/20 pt-5 md:grid-cols-[minmax(210px,1fr)_minmax(160px,0.75fr)_auto]">
+          <PlaceValueGuide position="Bottom" />
+          <div className="grid grid-cols-1 gap-4 bg-binary-ink px-4 py-4 sm:grid-cols-2">
             <BinaryMetric label="Your binary" value={binaryString} />
             <BinaryMetric label="Current total" value={total} />
-            <button
-              type="button"
-              className="decision-button bg-[#087f71] shadow-[0_14px_30px_rgba(41,214,197,0.18)]"
-              onClick={checkAnswer}
-            >
-              <Check size={22} />
-              <span>Check</span>
-            </button>
           </div>
         </section>
-
-        <aside className="panel p-6" aria-label="Binary game score">
-          <div className="flex items-center justify-between gap-3 text-[#a8ffd0]">
-            <h2 className="text-xl font-black">Binary Console</h2>
-            <Binary size={20} />
-          </div>
-
-          <div className="my-5 grid gap-2.5">
+        <aside
+          className="flex min-w-0 flex-col rounded-sm bg-binary-board text-binary-paper"
+          aria-label="Binary game score"
+        >
+          <div className="grid grid-cols-3 gap-px bg-binary-paper/20 xl:grid-cols-1">
             <ScoreRow label="Score" value={score} />
             <ScoreRow label="Level" value={level} />
             <ScoreRow label="Lines left" value={linesLeft} />
           </div>
-
-          <div className="rounded-lg border border-[#f5c15b]/30 bg-[#f5c15b]/10 p-4">
-            <strong className="mb-2 block text-base text-[#ffe7a9]">
-              Place value rule
-            </strong>
-            <p className="text-sm font-bold leading-relaxed text-[#e4c98d]">
-              Each 1 turns on its column. Add the active columns to make the
-              target decimal.
-            </p>
-          </div>
-
-          <ol className="pseudo-code mb-0">
-            <li className="active">read the target decimal</li>
-            <li>choose the biggest useful bit</li>
-            <li>switch columns to 1 or 0</li>
-            <li className={correct ? "done active" : ""}>
-              check if total equals target
-            </li>
-          </ol>
-
-          <div className="mt-5">
-            <GlossaryPanel terms={GLOSSARY_TERMS} />
+          <div className="flex flex-1 flex-col justify-end gap-2 p-3">
+            <button
+              type="button"
+              className="binary-action"
+              onClick={checkAnswer}
+            >
+              Check
+            </button>
+            <button
+              type="button"
+              className="binary-action"
+              onClick={useHint}
+              title="Show hint"
+            >
+              Hint
+            </button>
+            <button
+              type="button"
+              className="binary-action"
+              onClick={resetBinaryGame}
+              title="Reset"
+            >
+              Reset
+            </button>
           </div>
         </aside>
+      </div>
+      <StatusMessage tone={tone}>{message}</StatusMessage>
+      <div className="grid min-w-0 gap-5 border-t border-accent/20 pt-5 md:grid-cols-2">
+        <section aria-label="How to play Binary Builder">
+          <h2 className="font-display text-xl font-bold text-foreground">
+            Read, switch, clear
+          </h2>
+          <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">
+            Read the target decimal. Switch on the biggest place value you need,
+            then add smaller values until your current total matches. Press
+            Check to clear the line. Hint fills in the bits when you need a
+            worked example.
+          </p>
+        </section>
+        <GlossaryPanel terms={GLOSSARY_TERMS} />
       </div>
     </section>
   );
 }
 
-function BinaryMetric({ label, value }: MetricProps) {
-  return (
-    <div className="border-l-4 border-[#f5c15b] pl-3">
-      <span className="ui-label">{label}</span>
-      <strong className="mt-1.5 block font-mono text-3xl font-black text-[#f1fff6]">
-        {value}
-      </strong>
-    </div>
-  );
-}
-
-function ScoreRow({ label, value }: MetricProps) {
-  return (
-    <div className="flex min-h-16 items-center justify-between rounded-lg border border-[#93ffc2]/20 bg-[#effff6]/5 px-3.5">
-      <span className="text-xs font-black uppercase text-[#a6c6b3]">
-        {label}
-      </span>
-      <strong className="font-mono text-3xl font-black text-[#32f584]">
-        {value}
-      </strong>
-    </div>
-  );
-}
-
-function StatusMessage({ children, tone }: StatusMessageProps) {
-  const tones = {
-    neutral: "border-[#93ffc2]/20 bg-[#effff6]/5 text-[#d9f7e5]",
-    success: "border-[#32f584]/40 bg-[#32f584]/10 text-[#a8ffd0]",
-    error: "border-[#ff8278]/40 bg-[#f05f52]/10 text-[#ffd3cf]",
-    hint: "border-[#f5c15b]/45 bg-[#f5c15b]/10 text-[#ffe5a8]",
-  };
-
+function PlaceValueGuide({ position }: { position: "Top" | "Bottom" }) {
   return (
     <div
-      className={`rounded-lg border px-4 py-3.5 font-extrabold leading-relaxed ${tones[tone]}`}
+      role="group"
+      aria-label={`${position} place-value guide`}
+      className="binary-equation hidden min-h-11 items-center bg-binary-guide py-2 font-mono text-sm font-bold text-binary-ink sm:grid"
+    >
+      <div className="grid grid-cols-8 gap-1.5 text-center">
+        {bitValues.map((value) => (
+          <span key={value}>{value}</span>
+        ))}
+      </div>
+      <span aria-hidden="true" />
+      <span className="text-center font-sans text-xs">Decimal</span>
+    </div>
+  );
+}
+function BinaryMetric({ label, value }: MetricProps) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <span className="text-sm text-binary-paper/80">{label}</span>
+      <strong className="font-mono text-xl font-bold text-binary-paper">
+        {value}
+      </strong>
+    </div>
+  );
+}
+function ScoreRow({ label, value }: MetricProps) {
+  return (
+    <div className="flex min-w-0 flex-col justify-between gap-2 bg-binary-score px-3 py-3 text-binary-ink sm:flex-row sm:items-center">
+      <span className="text-sm font-semibold">{label}</span>
+      <strong className="font-mono text-2xl font-bold">{value}</strong>
+    </div>
+  );
+}
+function StatusMessage({ children, tone }: StatusMessageProps) {
+  return (
+    <div
       role="status"
       aria-live="polite"
+      className={`rounded-sm border bg-binary-board px-4 py-3 text-sm leading-relaxed text-binary-paper ${tone === "error" || tone === "hint" ? "border-binary-switch" : tone === "success" ? "border-binary-score" : "border-binary-guide/40"}`}
     >
       {children}
     </div>

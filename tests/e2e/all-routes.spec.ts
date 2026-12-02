@@ -115,7 +115,12 @@ test("malformed progress does not break the hub", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Launch Binary Builder" }),
   ).toBeVisible();
-  await expect(page.getByText(/completed$/)).toHaveCount(0);
+  await expect(page.getByText(/^\d+\/\d+ completed$/)).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("region", { name: "Your learning progress" })
+      .getByText("0 games completed", { exact: true }),
+  ).toBeVisible();
 });
 
 test("storage-disabled browsers can still open games", async ({ page }) => {

@@ -7,12 +7,15 @@ import type {
 } from "../types/game";
 
 import { useState } from "react";
+import { recordLearningResult } from "@/utils/learningProgress";
 import {
   bitValues,
   bitsToDecimal,
   CHALLENGES_PER_LEVEL,
   makeBinaryTarget,
 } from "../utils/binary";
+import type { BinaryArcadePreset } from "../utils/binaryArcade";
+import BinaryArcade from "./BinaryArcade";
 import GlossaryPanel from "./GlossaryPanel";
 
 import { markGameComplete } from "../utils/progress";
@@ -34,7 +37,13 @@ const GLOSSARY_TERMS = [
   },
 ];
 
-export default function BinaryBuilderGame() {
+export default function BinaryBuilderGame({ preset }: { preset?: BinaryArcadePreset }) {
+  return <BinaryBuilderSession key={preset ?? "practice"} preset={preset} />;
+}
+
+function BinaryBuilderSession({ preset }: { preset?: BinaryArcadePreset }) {
+  const [mode, setMode] = useState<"practice" | "arcade">(preset ? "arcade" : "practice");
+  const [hadHelp, setHadHelp] = useState(false);
   const [level, setLevel] = useState(1);
   const [score, setScore] = useState(0);
   const [linesLeft, setLinesLeft] = useState(CHALLENGES_PER_LEVEL);
@@ -66,7 +75,9 @@ export default function BinaryBuilderGame() {
   }
 
   function checkAnswer() {
+    recordLearningResult("binary", "decimal-to-binary", !correct ? "retry" : hadHelp ? "assisted" : "independent");
     if (!correct) {
+      setHadHelp(true);
       setTone("error");
       setMessage(
         `Not quite. Your bits make ${total}, but the target is ${target}.`,
@@ -91,6 +102,7 @@ export default function BinaryBuilderGame() {
     setLinesLeft(levelComplete ? CHALLENGES_PER_LEVEL : nextLinesLeft);
     setTarget(makeBinaryTarget(nextLevel));
     setBits(Array<number>(bitValues.length).fill(0));
+    setHadHelp(false);
     setTone(levelComplete ? "success" : "neutral");
     setMessage(
       levelComplete
@@ -100,6 +112,7 @@ export default function BinaryBuilderGame() {
   }
 
   function useHint() {
+    setHadHelp(true);
     setBits(targetBits);
     setTone("hint");
     setMessage(
@@ -108,6 +121,7 @@ export default function BinaryBuilderGame() {
   }
 
   function resetBinaryGame() {
+    setHadHelp(false);
     setLevel(1);
     setScore(0);
     setCleared([]);
@@ -130,10 +144,22 @@ export default function BinaryBuilderGame() {
           Binary Builder
         </h1>
         <p className="mt-2 max-w-prose leading-relaxed text-muted">
-          Switch the bits to match the decimal on the right. Clear eight lines
-          to reach the next level — no timer, just practice.
+          {mode === "practice"
+            ? "Switch the bits to match the decimal on the right. Clear eight lines to reach the next level — no timer, just practice."
+            : "Convert in both directions and keep the queue from filling up."}
         </p>
       </header>
+      <div role="group" aria-label="Binary Builder mode" className="flex flex-wrap gap-2">
+        <button type="button" aria-pressed={mode === "practice"} onClick={() => setMode("practice")}
+          className="min-h-11 rounded-sm border border-binary-guide/60 px-4 text-sm font-semibold text-foreground aria-pressed:border-binary-guide aria-pressed:bg-binary-guide aria-pressed:text-binary-ink">
+          Practice
+        </button>
+        <button type="button" aria-pressed={mode === "arcade"} onClick={() => setMode("arcade")}
+          className="min-h-11 rounded-sm border border-binary-guide/60 px-4 text-sm font-semibold text-foreground aria-pressed:border-binary-guide aria-pressed:bg-binary-guide aria-pressed:text-binary-ink">
+          Arcade
+        </button>
+      </div>
+      {mode === "arcade" ? <BinaryArcade preset={preset} /> : <>
       <div className="grid min-w-0 items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_180px]">
         <section
           aria-label="Binary playfield"
@@ -301,6 +327,7 @@ export default function BinaryBuilderGame() {
         </section>
         <GlossaryPanel terms={GLOSSARY_TERMS} />
       </div>
+      </>}
     </section>
   );
 }

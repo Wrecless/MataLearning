@@ -54,6 +54,12 @@ The owner requested a Cisco Binary Game-inspired appearance for Binary Builder o
 
 Use a lined eight-column field, compact horizontal bit rows, a white decimal target at the right, and a narrow score/action rail. Retain only real recently cleared conversions, not invented pending problems. On narrow screens, wrap the eight controls into two clearly labelled rows of four and place the rail beneath the board; do not require device rotation or shrink touch targets below 44px. Keep the existing untimed learning rules, eight-line levels, hints, original URL and saved completion ID. This is an original implementation informed by the supplied visual reference; ship no Cisco branding, assets or source.
 
+## Classroom update (V0.17)
+
+- Keep one active task in view. Hex uses a conversion or swatch pair; Network uses ports and addressing; Circuit uses gates, sources and a truth table; Subnet uses one address and prefix; CPU uses the current instruction phase and live registers. Use the established dark palette, not a separate visual identity per topic. Binary Arcade inherits the existing Binary Builder palette.
+- Use native controls and meaningful feedback; do not rely on colour alone. Practice modes are untimed. Arcade is explicitly started by the player and can be paused.
+- Place the teacher link builder and skill review below the game library, and provide a clear way out of Classroom display mode. The display mode should improve readability without changing teaching logic or shared URLs.
+
 ## Routing
 
 Use real Next.js links, active-page semantics and shareable `/games/<slug>` routes. Keep the sidebar mounted between games. Existing `mata-hub:completed-games` localStorage IDs remain unchanged; SSR renders a stable empty progress snapshot and hydrates saved browser progress afterward.

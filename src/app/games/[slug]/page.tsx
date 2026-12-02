@@ -26,5 +26,12 @@ export default async function GamePage({ params }: Props) {
   const game = games.find((item) => item.slug === slug);
   if (!game) notFound();
 
-  return <GameScreen key={game.id} gameId={game.id} title={game.title} />;
+  return (
+    <GameScreen
+      key={game.id}
+      gameId={game.id}
+      slug={game.slug}
+      title={game.title}
+    />
+  );
 }

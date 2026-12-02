@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { ArrowRight, Binary, Play, Sparkles } from "lucide-react";
 import HeroBubbleSortDemo from "./HeroBubbleSortDemo";
 import GameLibrary from "./GameLibrary";
+import TeacherChallengeLinks from "./TeacherChallengeLinks";
+import LearningProgress from "./LearningProgress";
 import { games } from "../data/games";
 import { useCompletedGames } from "../utils/progress";
 
@@ -72,6 +74,19 @@ export default function HomePage({
             Browse all {readyGameCount} games
           </a>
 
+          <a
+            href="#teacher-challenges"
+            className="icon-button mt-3 w-full sm:ml-3 sm:w-auto"
+          >
+            Teacher challenge links
+          </a>
+          <a
+            href="#learning-progress"
+            className="icon-button mt-3 w-full sm:ml-3 sm:w-auto"
+          >
+            Review skills
+          </a>
+
           {completedCount > 0 && (
             <div className="mt-6 max-w-[520px]">
               <div className="flex items-center justify-between text-sm font-black uppercase text-[#a6c6b3]">
@@ -112,6 +127,8 @@ export default function HomePage({
         </div>
       </section>
       <GameLibrary />
+      <LearningProgress />
+      <TeacherChallengeLinks />
     </>
   );
 }

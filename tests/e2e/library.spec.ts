@@ -55,7 +55,7 @@ test("topic and query combine and an empty search can be cleared", async ({
   await page.goto("/#game-library");
   const library = page.getByRole("region", { name: "Game library" });
   await library.getByLabel("Topic", { exact: true }).selectOption("networking");
-  await expect(library.getByRole("link")).toHaveCount(2);
+  await expect(library.getByRole("link")).toHaveCount(4);
   await expect(
     library.getByRole("link", { name: "Play Packet Routing Race" }),
   ).toBeVisible();

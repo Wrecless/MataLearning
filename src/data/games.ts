@@ -1,9 +1,13 @@
 import {
   Binary,
+  CircuitBoard,
+  Cpu,
+  Hash,
   Braces,
   Code2,
   Divide,
   ListOrdered,
+  MemoryStick,
   Network,
   Percent,
   Route,
@@ -23,7 +27,14 @@ export type GameId =
   | "modulo"
   | "dividend"
   | "packet-routing"
-  | "ipv4";
+  | "ipv4"
+  | "hex"
+  | "network-builder"
+  | "circuit-builder"
+  | "subnets"
+  | "cpu-cycle"
+  | "main-memory"
+  | "cpu-upgrade";
 
 export interface Game {
   id: GameId;
@@ -51,7 +62,7 @@ export const games: Game[] = [
     id: "binary",
     slug: "binary-builder",
     title: "Binary Builder",
-    description: "Place values and conversion",
+    description: "Untimed practice and timed conversion arcade",
     status: "Ready",
     icon: Code2,
     difficulty: "Beginner",
@@ -148,6 +159,76 @@ export const games: Game[] = [
     estimatedMinutes: 7,
   },
   {
+    id: "hex",
+    slug: "hexadecimal-hacker",
+    title: "Hexadecimal Hacker",
+    description: "Base conversions and RGB colours",
+    status: "Ready",
+    icon: Hash,
+    difficulty: "Beginner",
+    estimatedMinutes: 7,
+  },
+  {
+    id: "network-builder",
+    slug: "build-a-network",
+    title: "Build a Network",
+    description: "Connect and troubleshoot a simulated network",
+    status: "Ready",
+    icon: Network,
+    difficulty: "Intermediate",
+    estimatedMinutes: 10,
+  },
+  {
+    id: "circuit-builder",
+    slug: "logic-circuit-builder",
+    title: "Logic Circuit Builder",
+    description: "Wire gates to match a truth table",
+    status: "Ready",
+    icon: CircuitBoard,
+    difficulty: "Intermediate",
+    estimatedMinutes: 10,
+  },
+  {
+    id: "subnets",
+    slug: "subnet-challenge",
+    title: "Subnet Challenge",
+    description: "Network, broadcast and usable host addresses",
+    status: "Ready",
+    icon: Network,
+    difficulty: "Intermediate",
+    estimatedMinutes: 8,
+  },
+  {
+    id: "cpu-cycle",
+    slug: "cpu-cycle",
+    title: "CPU Fetch–Decode–Execute",
+    description: "Trace instructions through registers and memory",
+    status: "Ready",
+    icon: Cpu,
+    difficulty: "Intermediate",
+    estimatedMinutes: 10,
+  },
+  {
+    id: "main-memory",
+    slug: "main-memory-lab",
+    title: "Main Memory Lab",
+    description: "Test RAM, ROM, cache and virtual memory",
+    status: "Ready",
+    icon: MemoryStick,
+    difficulty: "Beginner",
+    estimatedMinutes: 7,
+  },
+  {
+    id: "cpu-upgrade",
+    slug: "cpu-upgrade-challenge",
+    title: "CPU Upgrade Challenge",
+    description: "Compare clock speed, cores and cache on a budget",
+    status: "Ready",
+    icon: Cpu,
+    difficulty: "Intermediate",
+    estimatedMinutes: 9,
+  },
+  {
     id: "packet-routing",
     slug: "packet-routing-race",
     title: "Packet Routing Race",
@@ -174,13 +255,15 @@ export const gameCategories = [
     id: "data-representation",
     title: "Data Representation",
     description: "Binary and number systems",
-    games: games.filter((game) => ["binary"].includes(game.id)),
+    games: games.filter((game) => ["binary", "hex"].includes(game.id)),
   },
   {
     id: "logic",
     title: "Logic",
     description: "Boolean reasoning",
-    games: games.filter((game) => ["logic", "logic-ii"].includes(game.id)),
+    games: games.filter((game) =>
+      ["logic", "logic-ii", "circuit-builder"].includes(game.id),
+    ),
   },
   {
     id: "computational-mathematics",
@@ -192,6 +275,16 @@ export const gameCategories = [
     id: "networking",
     title: "Networking",
     description: "Addresses, packets and routing",
-    games: games.filter((game) => ["packet-routing", "ipv4"].includes(game.id)),
+    games: games.filter((game) =>
+      ["packet-routing", "ipv4", "network-builder", "subnets"].includes(
+        game.id,
+      ),
+    ),
+  },
+  {
+    id: "computer-systems",
+    title: "Computer Systems",
+    description: "Processors and memory",
+    games: games.filter((game) => ["cpu-cycle", "main-memory", "cpu-upgrade"].includes(game.id)),
   },
 ];
